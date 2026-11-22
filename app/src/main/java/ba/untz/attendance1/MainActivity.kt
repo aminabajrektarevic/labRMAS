@@ -13,9 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import ba.untz.attendance1.ui.theme.Attendance1Theme
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -40,8 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.Card
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -66,9 +62,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             Attendance1Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ProfessorScreen(
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    AppNavigation(modifier =
+                        Modifier.padding(innerPadding))
                 }
             }
         }
@@ -79,6 +74,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun ProfessorScreen(modifier: Modifier=Modifier){
     var openWindow by rememberSaveable {mutableStateOf<Window?>(null)}
+    //ostaje samo pocetni izbor od 3 prozora start, middle i end koji prozor je selektovan nije zapamceno
+    //ne stavljamo sve u rememberSaveable jer on pakuje podatke u Budle-e koji su namijenjei za male kolicine podataka, logika ostaje
+    //u compose funkciji umjesto da ona samo iscrtava  i tesko se testira preko unit testa
     var checkIns by remember { mutableStateOf(sampleCheckIns) }
     var query by rememberSaveable {mutableStateOf("")}
     var onlyLate by rememberSaveable { mutableStateOf(false) }
@@ -137,16 +135,6 @@ fun ProfessorScreen(modifier: Modifier=Modifier){
     }
 }
 
-//S isključenim prekidačem ostaju samo studenti iz Window.MIDDLE koji imaju obično slovo 's' ili 'S' u imenu/prezimenu.
-//Hedija Šišić se ne vidi jer njeno prezime sadrži 'Š' i 'š', a contains("s", ignoreCase = true) ne izjednačava 'š' i 's'.
-//Kad se uključi Only late, ostaju samo oni od tih studenata koji uz slovo 's' imaju i status Late.
-
-
-//kad bi svako radio dugme u forEach imalo svoj var selected by remember { mutableStateOf(false) }
-//svaka opcija bi imala vlastito, nezavisno stanje i klik na jednu ne bi ponistio prethodno izabrane.
-//bilo bi moguce oznaciti vise opcija istovremeno pa to vise ne bi bila radioo grupa
-// vec bi se ponasalo kao lista checkbox-ova
-
 @Composable
 fun StatusPicker(
     selected: StatusKind,
@@ -172,11 +160,6 @@ fun StatusPicker(
         }
     }
 }
-
-//za korak od 5 minuta na rasponu 5f..60f postoji 12 vrijednosti (5, 10, ..., 60).
-//Kako steps broji samo tacke izmedju krajeva  potrebno je steps = 10.
-//sa 5f..60f i steps = 12 slider ima ukupno 14 razlicitih vrijednosti ,
-//odnosno 13 intervala sirine 55 / 13 ≈ 4.23. to nsiu cijeli brojevi (osim krajeva 5 i 60).
 
 @Composable
 fun LateMinutesSlider(
@@ -228,7 +211,7 @@ fun SearchField(query: String, onQueryChange: (String)-> Unit, modifier: Modifie
         modifier = modifier.fillMaxWidth()
     )
 }
-//ne paimti nista on iz preview funkcije dobije query ami i on samo to iscrta   , onquerychange je prazan pa se ne da nista napisati
+
 
 
 @Composable
