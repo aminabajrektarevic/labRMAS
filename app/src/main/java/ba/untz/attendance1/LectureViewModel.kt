@@ -22,6 +22,10 @@ data class LectureUiState(
 //promjenili query u shown-u tkd ce kasnit sa informacijama sve sto zahtijeva izvedene podatke lakse je racunat i mijenjat na jednom mjestu
 //i pozivati po potrebi
 //dogadjaj u klasi = metoddd
+
+//lectureViewMOdel je jedan za svaki predmet, i napravi se samo jednom itjt, ne nestaje i pravi se opet za druge
+//tarik ostaje jer je dodan u cheCKINS KOJI se koristi svugdje, na navigaciji ostaje jos ime RMAS-5 umjesto RMAS-4
+//osto je lectureId od prvog viewmodela kreiranog i on se nikad nije obriso pa ostaje isti za svaki ekran
 class LectureViewModel(val lectureId: String) : ViewModel() { //val
     private val _uiState = MutableStateFlow(
         LectureUiState(
