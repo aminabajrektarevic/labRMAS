@@ -40,7 +40,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 )
             }
             entry<LectureDetail> { key ->
-                ProfessorScreen() // ekran iz Lab 5; u Dijelu 3 ide ProfessorRoute
+                ProfessorRoute(lectureId = key.lectureId) // ekran iz Lab 5; u Dijelu 3 ide ProfessorRoute
             }
         }
     )

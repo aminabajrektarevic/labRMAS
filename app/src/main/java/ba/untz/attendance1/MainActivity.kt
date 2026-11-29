@@ -49,6 +49,8 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.ui.semantics.Role
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 enum class StatusKind(val label: String) {
     ON_TIME("On time"),
@@ -69,48 +71,65 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
-
 @Composable
-fun ProfessorScreen(modifier: Modifier=Modifier){
-    var openWindow by rememberSaveable {mutableStateOf<Window?>(null)}
-    //ostaje samo pocetni izbor od 3 prozora start, middle i end koji prozor je selektovan nije zapamceno
-    //ne stavljamo sve u rememberSaveable jer on pakuje podatke u Budle-e koji su namijenjei za male kolicine podataka, logika ostaje
-    //u compose funkciji umjesto da ona samo iscrtava  i tesko se testira preko unit testa
-    var checkIns by remember { mutableStateOf(sampleCheckIns) }
-    var query by rememberSaveable {mutableStateOf("")}
-    var onlyLate by rememberSaveable { mutableStateOf(false) }
+fun ProfessorRoute(lectureId: String, modifier: Modifier = Modifier) {
+    val viewModel: LectureViewModel = viewModel { LectureViewModel(lectureId) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    ProfessorScreen(
+        state = state,
+        onOpen = { viewModel.openWindow(it) },
+        onQueryChange = {viewModel.setQuery(it)},
+        onOnlyLateChange = {viewModel.setOnlyLate(it)},
+        onSave = {viewModel.addCheckIn(it)},
+        modifier = modifier
+    )
+}
+//nakon rotacije ostaje sve isto, viewModel prezivljava rtaciju a on cuva state citavog ekrana
+@Composable
+fun ProfessorScreen(
+    state: LectureUiState,
+    onOpen: (Window) -> Unit,
+    onQueryChange: (String) -> Unit,
+    onOnlyLateChange: (Boolean) -> Unit,
+    onSave: (CheckIn) -> Unit,
+    modifier: Modifier = Modifier)
+{
+
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        WindowsControl(
-            openWindow = openWindow,
-            onOpen = { openWindow = it }
+        Text(
+            text = "${state.lecture.id} · ${state.lecture.title}",
+            style = MaterialTheme.typography.titleLarge
         )
-        if (openWindow==null){
+        WindowsControl(
+            openWindow = state.openWindow,
+            onOpen = onOpen
+        )
+        if (state.openWindow==null){
             Text(
                 text = "open a window to see check-ins",
                 modifier = Modifier.padding(16.dp)
             )
         }else {
-            val windowCheckIns = checkIns.filter { it.window == openWindow }
+            val windowCheckIns = state.checkIns.filter { it.window == state.openWindow }
             val filteredCheckIns =
                 windowCheckIns.filter { checkIn ->
-                    val matchesQuery = checkIn.student.name.contains(query, ignoreCase = true)
-                    val matchesLate = !onlyLate || checkIn.status is CheckInStatus.Late
+                    val matchesQuery = checkIn.student.name.contains(state.query, ignoreCase = true)
+                    val matchesLate = !state.onlyLate || checkIn.status is CheckInStatus.Late
                     matchesQuery && matchesLate }
 
-            AttendanceSummary(checkIns = checkIns.filter { it.window == openWindow })
+            AttendanceSummary(checkIns = state.checkIns.filter { it.window == state.openWindow })
             SearchField(
-                query = query,
-                onQueryChange = { query = it }
+                query = state.query,
+                onQueryChange = onQueryChange
             )
             LateOnlySwitch(
-                onlyLate = onlyLate,
-                onOnlyLateChange = { onlyLate = it }
+                onlyLate = state.onlyLate,
+                onOnlyLateChange = onOnlyLateChange
             )
             if (filteredCheckIns.isEmpty()){
                 Text(
@@ -121,14 +140,14 @@ fun ProfessorScreen(modifier: Modifier=Modifier){
                 filteredCheckIns.forEach { checkIn ->
                     CheckInCard(
                         checkIn = checkIn,
-                        allCheckIns = checkIns
+                        allCheckIns = state.checkIns
                     )
                 }
             }
             ManualCheckInForm(
-                window = openWindow!!,
-                existing = checkIns,
-                onSave = { checkIns = checkIns + it }
+                window = state.openWindow!!,
+                existing = state.checkIns,
+                onSave = onSave
             )
         }
 
@@ -494,6 +513,37 @@ fun CheckInCard(checkIn: CheckIn, modifier: Modifier= Modifier, allCheckIns: Lis
 
 
     }
+}
+@Preview
+@Composable
+fun ProfessorScreenClosedPreview() {
+    ProfessorScreen(
+        state = LectureUiState(
+            lecture = sampleLectures.first(),
+            openWindow = null,
+            checkIns = sampleCheckIns
+        ),
+        onOpen = {},
+        onQueryChange = {},
+        onOnlyLateChange = {},
+        onSave = {}
+    )
+}
+@Preview(showBackground = true)
+@Composable
+fun ProfessorScreenClosedPreview2() {
+    ProfessorScreen(
+        state = LectureUiState(
+            lecture = sampleLectures.first(),
+            openWindow = Window.MIDDLE,
+            checkIns = sampleCheckIns,
+            onlyLate = true
+        ),
+        onOpen = {},
+        onQueryChange = {},
+        onOnlyLateChange = {},
+        onSave = {}
+    )
 }
 @Preview(showBackground = true)
 @Composable
