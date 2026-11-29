@@ -1,5 +1,12 @@
 package ba.untz.attendance1
 
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
 data class LectureUiState(
     val lecture: Lecture,
     val openWindow: Window?=null,
@@ -14,3 +21,36 @@ data class LectureUiState(
 //postoji u konstrukciji i kad se query promijeni jer je to unos imena, i kad u professorscreen kazemo query = it na promjeni, mi
 //promjenili query u shown-u tkd ce kasnit sa informacijama sve sto zahtijeva izvedene podatke lakse je racunat i mijenjat na jednom mjestu
 //i pozivati po potrebi
+//dogadjaj u klasi = metoddd
+class LectureViewModel(val lectureId: String) : ViewModel() { //val
+    private val _uiState = MutableStateFlow(
+        LectureUiState(
+            lecture = sampleLectures.first{it.id == lectureId},
+            checkIns = sampleCheckIns
+        )
+    )
+    val uiState: StateFlow<LectureUiState> = _uiState.asStateFlow()
+
+    fun openWindow(window: Window?){
+        _uiState.update { it.copy(openWindow = window) }
+    }
+    fun setQuery(query: String){
+        _uiState.update { it.copy(query = query) }
+    }
+    fun setOnlyLate(onlyLate: Boolean){
+        _uiState.update { it.copy(onlyLate = onlyLate) }
+    }
+    fun addCheckIn(checkIn: CheckIn){
+        _uiState.update { it.copy(checkIns= it.checkIns + checkIn) }
+    }
+    init {
+        Log.d("Lab6", "ViewModel created: $lectureId")
+    }
+    override fun onCleared() {
+        super.onCleared()
+        Log.d("Lab6", "ViewModel cleared: $lectureId")
+    }
+}
+//ViewModel je tu da bude zaduzen za stanja naseg ekrana i da on jedini ima pristup tome, kad bi bilo javno
+//svaka COmposable funkcija il test mogao bi mijenjati stanje, ovako ogranicavamo da samo to viewmodel moze vidjeti
+//i da se sve mora raditi preko njegovij metoda tj dogadjaja setOnlyLatw, openWIndowd itd.
