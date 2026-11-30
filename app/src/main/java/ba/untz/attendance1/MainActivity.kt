@@ -60,17 +60,67 @@ enum class StatusKind(val label: String) {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("Lab6", "Activity onCreate")
         enableEdgeToEdge()
         setContent {
             Attendance1Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     AppNavigation(modifier =
                         Modifier.padding(innerPadding))
+
                 }
             }
         }
+
+    }
+    override fun onStart() {
+        super.onStart()
+        Log.d("Lab6", "Activity onStart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d("Lab6", "Activity onResume")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d("Lab6", "Activity onPause")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d("Lab6", "Activity onStop")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("Lab6", "Activity onDestroy")
     }
 }
+/*
+1. HOME + POVRATAK
+onPause
+onStop
+onStart
+onResume
+
+2.Rotacija
+onPause
+onStop
+OnDestroy
+onCreate
+onStart
+onResume
+
+3.Back do liste
+ViewModel cleared: RMAS-2
+onPause
+onStop
+*/
+
+
+//za tabelu sve stavke prezive home + povratak , a rotaciju prezive sve stavke osim otvorene checkIn kartice
 @Composable
 fun ProfessorRoute(lectureId: String, modifier: Modifier = Modifier) {
     val viewModel: LectureViewModel = viewModel { LectureViewModel(lectureId) }
