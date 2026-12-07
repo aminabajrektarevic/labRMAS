@@ -15,14 +15,15 @@ import retrofit2.HttpException
 import java.io.IOException
 
 sealed interface  StudentsUiState {
+
     data object Loading : StudentsUiState
 
     data class Success(val list: List<StudentDto>) : StudentsUiState
 
-    data class Error(val error: String) : StudentsUiState
+    data class Error(val greska: String) : StudentsUiState
 }
 
-@RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
+
 class StudentsViewModel(
     private val api: StudentsApi = Network.api
 ) : ViewModel() {
@@ -36,7 +37,7 @@ class StudentsViewModel(
         Log.d("Lab7", "StudentsViewModel created")
         load()
     }
-    @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
+
     fun load() {
     // TODO: stanje -> Loading
         _uiState.value = StudentsUiState.Loading
@@ -59,7 +60,7 @@ class StudentsViewModel(
         }
     }
     // da hvatamo samo greske u internetu ili serveru bez catch bloka za los json app bi pukla zbog koristenja
-    //bibiloteke import kotlinx.serialization.SerializationException koja u sebi ima taj exception 
+    //bibiloteke import kotlinx.serialization.SerializationException koja u sebi ima taj exception
     // TODO: onCleared() sa logom "StudentsViewModel cleared"
     override fun onCleared() {
         super.onCleared()

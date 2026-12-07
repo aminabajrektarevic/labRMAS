@@ -32,6 +32,9 @@ import androidx.compose.material3.Surface
 import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.runtime.getValue
@@ -48,10 +51,14 @@ import androidx.compose.material3.Switch
 import kotlin.math.roundToInt
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 
 enum class StatusKind(val label: String) {
     ON_TIME("On time"),
@@ -186,6 +193,156 @@ fun ProfessorScreen(
         }
 
     }
+}
+
+@Composable
+fun StudentsRoute(modifier: Modifier= Modifier){
+    val viewModel: StudentsViewModel = viewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    StudentsScreen(
+        state = state,
+        onRetry = { viewModel.load() },
+        modifier = modifier
+    )
+}
+
+@Composable
+fun StudentsScreen(
+    state: StudentsUiState,
+    onRetry: () -> Unit,
+    modifier: Modifier= Modifier
+){
+    when (state) {
+        is StudentsUiState.Loading -> {
+            Box(
+                modifier = modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+
+        is StudentsUiState.Error -> {
+            Box(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = state.greska,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(onClick = onRetry) {
+                        Text(text = "Try again")
+                    }
+                }
+            }
+        }
+
+        is StudentsUiState.Success -> {
+            LazyColumn(
+                modifier = modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    Text(
+                        text = "Students (${state.list.size})",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                }
+
+                items(
+                    items = state.list,
+                    key = { it.id }
+                ) { student ->
+                    StudentRow(student = student)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun StudentRow(student: StudentDto,
+               modifier: Modifier = Modifier)
+{
+    Card(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AsyncImage(
+                model = student.photoUrl,
+                contentDescription = student.name,
+                placeholder = ColorPainter(Color.LightGray),
+                error = ColorPainter(Color(0xFFE57373)),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = student.name,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = "${student.index} · year ${student.year}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun StudentsScreenLoadingPreview() {
+    StudentsScreen(
+        state = StudentsUiState.Loading,
+        onRetry = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentsScreenErrorPreview() {
+    StudentsScreen(
+        state = StudentsUiState.Error("No internet or the server is not responding."),
+        onRetry = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StudentsScreenSuccessPreview() {
+    StudentsScreen(
+        state = StudentsUiState.Success(
+            list = listOf(
+                StudentDto(
+                    id = 1,
+                    name = "Amina Hodžić",
+                    index = "IB21001",
+                    year = 3,
+                    photoUrl = ""
+                ),
+                StudentDto(
+                    id = 2,
+                    name = "Tarik Kovačević",
+                    index = "IB21002",
+                    year = 3,
+                    photoUrl = ""
+                )
+            )
+        ),
+        onRetry = {}
+    )
 }
 
 @Composable
