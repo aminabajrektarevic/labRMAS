@@ -48,6 +48,7 @@ import androidx.compose.material3.Switch
 import kotlin.math.roundToInt
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -64,6 +65,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Attendance1Theme {
+                LaunchedEffect(Unit) {
+                    val students = Network.api.getStudents()
+                    Log.d("Lab7", "Test: ${students.size} students, first: ${students.first().name}")
+                }
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     AppNavigation(modifier =
                         Modifier.padding(innerPadding))
@@ -73,6 +78,7 @@ class MainActivity : ComponentActivity() {
         }
 
     }
+    //u logcatu bez INTERNET dopustenja nece se nista desiti aplikacija se ne pokrene
     override fun onStart() {
         super.onStart()
         Log.d("Lab6", "Activity onStart")
@@ -98,29 +104,10 @@ class MainActivity : ComponentActivity() {
         Log.d("Lab6", "Activity onDestroy")
     }
 }
-/*
-1. HOME + POVRATAK
-onPause
-onStop
-onStart
-onResume
-
-2.Rotacija
-onPause
-onStop
-OnDestroy
-onCreate
-onStart
-onResume
-
-3.Back do liste
-ViewModel cleared: RMAS-2
-onPause
-onStop
-*/
 
 
-//za tabelu sve stavke prezive home + povratak , a rotaciju prezive sve stavke osim otvorene checkIn kartice
+
+
 @Composable
 fun ProfessorRoute(lectureId: String, modifier: Modifier = Modifier) {
     val viewModel: LectureViewModel = viewModel { LectureViewModel(lectureId) }
@@ -134,7 +121,7 @@ fun ProfessorRoute(lectureId: String, modifier: Modifier = Modifier) {
         modifier = modifier
     )
 }
-//nakon rotacije ostaje sve isto, viewModel prezivljava rtaciju a on cuva state citavog ekrana
+
 @Composable
 fun ProfessorScreen(
     state: LectureUiState,
