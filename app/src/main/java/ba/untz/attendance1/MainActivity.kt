@@ -65,10 +65,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Attendance1Theme {
-                LaunchedEffect(Unit) {
-                    val students = Network.api.getStudents()
-                    Log.d("Lab7", "Test: ${students.size} students, first: ${students.first().name}")
-                }
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     AppNavigation(modifier =
                         Modifier.padding(innerPadding))
